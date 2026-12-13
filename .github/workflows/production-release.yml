@@ -233,8 +233,8 @@ jobs:
           for path in dist/.wrangler dist/wrangler.toml dist/wrangler.preview.jsonc dist/wrangler.production.jsonc dist/app.js dist/PREVIEW_AUTHORITY.txt dist/INTEGRITY_MANIFEST_SHA256.txt; do
             if test -e "$path"; then echo "::error::Forbidden file in static asset root: $path"; exit 1; fi
           done
-          if ls dist/rc*.js dist/phase2*.js >/dev/null 2>&1; then echo '::error::Legacy runtime file in dist'; exit 1; fi
-          if grep -rIl 'osb-r5' dist >/dev/null 2>&1; then echo '::error::Legacy cache namespace in dist'; exit 1; fi
+          if compgen -G 'dist/rc*.js' >/dev/null || compgen -G 'dist/phase2*.js' >/dev/null; then echo '::error::Legacy runtime file in dist'; exit 1; fi
+          node scripts/verify-build.mjs
 
       - name: Assert production config cannot bind the root domain
         shell: bash

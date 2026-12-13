@@ -51,7 +51,11 @@ export function auditProductionRelease(workflowSource, wranglerSource) {
     /release\.commit !== sha/.test(wf) && /release\.environment !== 'production'/.test(wf));
   need('robots/sitemap/headers verified', /dist\/robots\.txt/.test(wf) && /dist\/sitemap\.xml/.test(wf) && /dist\/_headers/.test(wf));
   need('PWA check', /check-pwa-installability\.mjs/.test(wf));
-  need('legacy runtime rejected in dist', /osb-r5/.test(wf) && /phase2\*\.js/.test(wf));
+  need('legacy runtime rejected in dist', /compgen -G 'dist\/rc\*\.js'/.test(wf) && /compgen -G 'dist\/phase2\*\.js'/.test(wf));
+  need('semantic artifact gate before upload',
+    /^\s+node scripts\/verify-build\.mjs\s*$/m.test(wf) &&
+    wf.indexOf('node scripts/verify-build.mjs') < wf.indexOf('wrangler@4.129.0 deploy'));
+  forbid('no blanket legacy cache scan', /grep[^\n]*osb-r5/.test(wf));
 
   // --- Cloudflare isolation ------------------------------------------------
   need('deploys only the production Wrangler config',

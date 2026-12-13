@@ -56,6 +56,13 @@ describe('production release workflow safety gate', () => {
     expect(failures).toContain('deploys only the production Wrangler config');
   });
 
+  it('requires the semantic artifact gate and rejects blanket cache scans', () => {
+    expect(audit(workflow.replace('node scripts/verify-build.mjs', 'echo skipped'), wrangler))
+      .toContain('semantic artifact gate before upload');
+    expect(audit(workflow.replace('node scripts/verify-build.mjs', "grep -rIl 'osb-r5' dist"), wrangler))
+      .toContain('no blanket legacy cache scan');
+  });
+
   it('fails if production build mode is swapped for preview', () => {
     const mutated = workflow.replace('DEPLOY_ENV=production pnpm run build', 'DEPLOY_ENV=preview pnpm run build');
     expect(audit(mutated, wrangler)).toContain('production-mode build');
