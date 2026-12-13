@@ -245,7 +245,7 @@ jobs:
           node scripts/verify-production-release-workflow.mjs
           grep -q '"name": "omsaravanabhava-hitech"' wrangler.production.jsonc
           grep -q '"directory": "./dist"' wrangler.production.jsonc
-          if grep -q 'omsaravanabhava-hitech-preview' wrangler.production.jsonc; then echo '::error::production config names the preview Worker'; exit 1; fi
+          if grep -Ev '^[[:space:]]*//' wrangler.production.jsonc | grep -q 'omsaravanabhava-hitech-preview'; then echo '::error::production config names the preview Worker'; exit 1; fi
           if grep -Ev '^[[:space:]]*//' wrangler.production.jsonc | grep -Eiq 'omsaravanabhava\.org|custom_domain|zone_id|zone_name|routes?[[:space:]]*[:=]'; then
             echo '::error::production config contains a domain/route binding'
             exit 1
